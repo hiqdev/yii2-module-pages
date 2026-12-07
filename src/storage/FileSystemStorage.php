@@ -10,17 +10,19 @@
 
 namespace hiqdev\yii2\modules\pages\storage;
 
-use creocoder\flysystem\Filesystem;
 use hiqdev\yii2\collection\BaseObject;
 use hiqdev\yii2\modules\pages\interfaces\PageInterface;
 use hiqdev\yii2\modules\pages\interfaces\StorageInterface;
 use hiqdev\yii2\modules\pages\models\AbstractPage;
 use hiqdev\yii2\modules\pages\models\PagesList;
+use League\Flysystem\Filesystem;
+use League\Flysystem\FilesystemOperator;
+use League\Flysystem\Local\LocalFilesystemAdapter;
 use Yii;
 
 class FileSystemStorage extends BaseObject implements StorageInterface
 {
-    /** @var string|Filesystem */
+    /** @var FilesystemOperator|null */
     private $fileSystem;
 
     /** @var string */
@@ -52,7 +54,7 @@ class FileSystemStorage extends BaseObject implements StorageInterface
 
         foreach (array_keys($this->pageClasses) as $extension) {
             $path = $page . '.' . $extension;
-            if ($this->getFileSystem()->has($path)) {
+            if ($this->getFileSystem()->fileExists($path)) {
                 return AbstractPage::createFromFile($path, $this);
             }
         }
@@ -76,30 +78,11 @@ class FileSystemStorage extends BaseObject implements StorageInterface
      */
     public function isDir(string $page): ?bool
     {
-        if (!$this->getFileSystem()->has($page)) {
-            return null;
+        if ($this->getFileSystem()->directoryExists($page)) {
+            return true;
         }
-        $meta = $this->getMetadata($page);
 
-        return $meta['type'] === 'dir';
-    }
-
-    /**
-     * @param $page
-     * @return array|false
-     * @throws \yii\base\InvalidConfigException
-     */
-    public function getMetadata($page)
-    {
-        return $this->getFileSystem()->getMetadata($page);
-    }
-
-    /**
-     * @param mixed $fileSystem
-     */
-    public function setFileSystem($fileSystem): void
-    {
-        $this->fileSystem = $fileSystem;
+        return $this->getFileSystem()->fileExists($page) ? false : null;
     }
 
     /**
@@ -148,7 +131,7 @@ class FileSystemStorage extends BaseObject implements StorageInterface
      */
     public function readArray(string $path)
     {
-        return preg_split("/((\r?\n)|(\r\n?))/", $this->fileSystem->read($path));
+        return preg_split("/((\r?\n)|(\r\n?))/", $this->read($path));
     }
 
     /**
@@ -161,16 +144,12 @@ class FileSystemStorage extends BaseObject implements StorageInterface
     }
 
     /**
-     * @return Filesystem
-     * @throws \yii\base\InvalidConfigException
+     * @return FilesystemOperator
      */
-    public function getFileSystem(): Filesystem
+    public function getFileSystem(): FilesystemOperator
     {
-        if (!is_object($this->fileSystem)) {
-            $this->fileSystem = Yii::createObject([
-                'class' => $this->fileSystem,
-                'path' => $this->path,
-            ]);
+        if ($this->fileSystem === null) {
+            $this->fileSystem = new Filesystem(new LocalFilesystemAdapter(Yii::getAlias($this->path)));
         }
 
         return $this->fileSystem;

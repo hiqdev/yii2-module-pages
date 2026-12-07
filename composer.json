@@ -43,6 +43,7 @@
         }
     ],
     "require": {
+        "league/flysystem": "^3.35.3",
         "yiisoft/yii2-twig": "^2.0",
         "symfony/yaml": "^3.2"
     },
