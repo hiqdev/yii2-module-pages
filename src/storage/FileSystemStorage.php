@@ -23,7 +23,7 @@ use Yii;
 class FileSystemStorage extends BaseObject implements StorageInterface
 {
     /** @var FilesystemOperator|null */
-    private $fileSystem;
+    private $flysystem;
 
     /** @var string */
     private $path;
@@ -148,10 +148,10 @@ class FileSystemStorage extends BaseObject implements StorageInterface
      */
     public function getFileSystem(): FilesystemOperator
     {
-        if ($this->fileSystem === null) {
-            $this->fileSystem = new Filesystem(new LocalFilesystemAdapter(Yii::getAlias($this->path)));
+        if ($this->flysystem === null) {
+            $this->flysystem = new Filesystem(new LocalFilesystemAdapter(Yii::getAlias($this->path)));
         }
 
-        return $this->fileSystem;
+        return $this->flysystem;
     }
 }
