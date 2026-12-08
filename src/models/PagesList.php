@@ -37,7 +37,14 @@ class PagesList
      */
     public static function createFromDir(string $path, FileSystemStorage $storage): PagesList
     {
-        $list = $storage->getFileSystem()->listContents($path);
+        $list = [];
+        foreach ($storage->getFileSystem()->listContents($path) as $item) {
+            $list[] = [
+                'type' => $item->type(),
+                'path' => $item->path(),
+                'basename' => basename($item->path()),
+            ];
+        }
         ArrayHelper::multisort($list, 'basename', SORT_DESC);
 
         $pages = [];
