@@ -45,7 +45,7 @@
     "require": {
         "league/flysystem": "^3.35.3",
         "yiisoft/yii2-twig": "^2.0",
-        "symfony/yaml": "^3.2"
+        "symfony/yaml": "^6.4.50 || ^7.4.23 || ^8.1.11"
     },
     "require-dev": {
         "hiqdev/hidev-php": "<2.0 || dev-master",
